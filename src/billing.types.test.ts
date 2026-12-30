@@ -2,7 +2,6 @@ import { describe, expectTypeOf, it } from 'vitest';
 import type {
   Enrollee,
   GuardianEnrollee,
-  GuardianRegistrant,
   GuardianRegistration,
   PaymentRequest,
   PaymentToken,
@@ -96,31 +95,36 @@ describe('billing registration contract types', () => {
     void withRelationship;
   });
 
-  it('GuardianRegistration requires enrollee.age, rejects enrollee.phone and requires registrant.relationship', () => {
+  it('GuardianRegistration requires enrollee.age, rejects enrollee.phone and registrant.relationship', () => {
     expectTypeOf<GuardianRegistration['registrationMode']>().toEqualTypeOf<'guardian'>();
-    expectTypeOf<GuardianRegistrant>().toEqualTypeOf<Registrant & { relationship: string }>();
+    expectTypeOf<GuardianRegistration['registrant']>().toEqualTypeOf<Registrant>();
 
     const noAge: GuardianRegistration = {
       registrationMode: 'guardian',
       // @ts-expect-error enrollee.age is required in the guardian flow
       enrollee: { firstName: 'A', lastName: 'B', email: 'a@b.co' },
-      registrant: { ...registrant, relationship: 'parent' },
+      registrant,
     };
     const withPhone: GuardianRegistration = {
       registrationMode: 'guardian',
       // @ts-expect-error enrollee.phone is not collected for minors
       enrollee: { firstName: 'A', lastName: 'B', email: 'a@b.co', age: 12, phone: '1' },
-      registrant: { ...registrant, relationship: 'parent' },
+      registrant,
     };
-    const noRelationship: GuardianRegistration = {
+    const withRelationship: GuardianRegistration = {
       registrationMode: 'guardian',
       enrollee: { firstName: 'A', lastName: 'B', email: 'a@b.co', age: 12 },
-      // @ts-expect-error registrant.relationship is required in the guardian flow
-      registrant,
+      // @ts-expect-error relationship is not allowed on a guardian registrant
+      registrant: { ...registrant, relationship: 'parent' },
     };
     void noAge;
     void withPhone;
-    void noRelationship;
+    void withRelationship;
+  });
+
+  it('neither registration type has marketingOptIn', () => {
+    expectTypeOf<SelfRegistration>().not.toHaveProperty('marketingOptIn');
+    expectTypeOf<GuardianRegistration>().not.toHaveProperty('marketingOptIn');
   });
 
   it('Registration is the union of the two modes', () => {

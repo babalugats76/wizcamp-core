@@ -37,23 +37,16 @@ export type Registrant = {
   phone: string;
 };
 
-/** The guardian's relationship to the camper — free text (e.g. 'parent', 'legal_guardian', 'aunt'). */
-export type GuardianRegistrant = Registrant & { relationship: string };
-
 export type SelfRegistration = {
   registrationMode: 'self';
   enrollee: SelfEnrollee;
   registrant: Registrant;
-  /** Whether the registrant opted in to marketing email. Flows into `PaymentRequest` and the marketing platform sync. */
-  marketingOptIn?: boolean;
 };
 
 export type GuardianRegistration = {
   registrationMode: 'guardian';
   enrollee: GuardianEnrollee;
-  registrant: GuardianRegistrant;
-  /** Whether the guardian opted in to marketing email. Flows into `PaymentRequest` and the marketing platform sync. */
-  marketingOptIn?: boolean;
+  registrant: Registrant;
 };
 
 /** The resolved registration: who is enrolling and who is paying. Discriminated on `registrationMode`. */
